@@ -1,50 +1,30 @@
-# Calico
+# Calico 已迁移
 
-Calico 把你电脑上的编程助手和工作会话放在一个网页里管理。只用一台电脑时，装一个 Hub 就能开始。要接入其他电脑，再把它们作为 Node 加入。
+Calico 已经开源，代码、安装包和文档都在 [bibibox/calico](https://github.com/bibibox/calico)。这个仓库不再发布新版本，只保留旧安装包，供旧版本完成升级。
 
-支持 macOS 和 Linux，提供 arm64 与 amd64 的预编译程序。安装 Calico 无需 GitHub 账号或 Go。要使用具体的编程助手，请先在终端安装并登录对应的 CLI。
+## 更新已安装的 Calico
 
-## 在本机安装
+在 Hub 所在的电脑上运行 `calico version` 查看当前版本，再按版本更新：
 
-```sh
-curl -fsSL https://bibibox.github.io/calico-releases/install.sh | sh -s -- hub
-```
-
-默认只监听本机。用浏览器打开 [本机 Hub](http://127.0.0.1:7789/)，首次登录令牌在 `~/.calico/token`。不要把令牌或带令牌的链接发给别人。
-
-安装程序会将 Calico 放到 `~/.local/bin`，并为当前用户启动后台服务。macOS 使用 launchd，Linux 优先使用 systemd 用户服务。请确保 `~/.local/bin` 在 PATH 中。
-
-[查看安装脚本](install.sh) · [下载发行包和 SHA-256 校验值](https://github.com/bibibox/calico-releases/releases/latest)
-
-### 安装会改动什么
-
-- 数据和本机凭据位于 `~/.calico`。更新前请备份重要数据。
-- 安装程序会检查 [herdr](https://herdr.dev/)，缺失或版本过旧时会尝试安装或升级。默认会为检测到的 Claude Code 和 Antigravity CLI 补装缺失的 herdr 集成，默认不安装 Codex hook。要跳过自动安装集成，将上面命令中管道右侧改为 `CALICO_NO_INTEGRATION=1 sh -s -- hub`。
-- macOS 可能在程序首次访问受保护目录或更换版本后询问权限，请按实际需要决定。
-
-## 连接其他电脑
-
-只在可信网络中开放 Hub，默认 HTTP 连接没有加密。跨网络使用时请通过 VPN 或配置 HTTPS 反向代理。首次安装时可用下列命令绑定指定的网卡地址，请将示例 IP 替换为 Hub 实际地址。
+- **v0.2.2 及以后**：更新一次。
+- **v0.1.0 至 v0.2.1**：更新两次。第一次到 v0.2.2，确认版本变成 v0.2.2 后，再更新一次到最新版。
 
 ```sh
-curl -fsSL https://bibibox.github.io/calico-releases/install.sh | sh -s -- hub --addr 192.168.1.10:7789
+calico update         # 只有一台电脑
+calico update --all   # 有多台电脑，或 Linux 没有 systemd 用户服务
 ```
 
-在 Hub 网页的「设备」页选择「连接一台电脑」，复制含配对码的命令，在另一台电脑执行。不要公开配对码。
+也可以在「设备」页更新。已打开自动更新的 Hub 会自己走完这两步，其他电脑仍需在「设备」页更新，或用 `--all`。数据和设置会保留。
 
-## 更新
-
-自动更新默认关闭。在「设备」页打开后，Hub 会在空闲时更新到同一大版本内的新正式版。跨大版本需要手动更新。也可以在终端运行以下命令。
+## 安装
 
 ```sh
-calico update --check   # 只检查新版本
-calico update           # 更新本机
-calico update --all     # 更新已连接的在线设备和 Hub
+curl -fsSL https://bibibox.github.io/calico/install.sh | sh -s -- hub
 ```
 
-下载或校验失败时，原程序会保留。若新版本无法启动，请保留数据目录和日志，从 [Releases](https://github.com/bibibox/calico-releases/releases) 找到原版本。确认数据格式兼容后，可把安装命令中管道右侧改为 `CALICO_VERSION=v0.1.0 sh -s -- hub`，将示例版本号换成原版本。不要用旧数据库直接覆盖新增的会话。
+本仓库的旧安装地址仍然可用，会转到上面的新脚本。重新运行安装命令时，请带上原来的 `--addr` 和 `--url`，否则 Hub 会恢复为只监听本机。
 
-源码开发版和正式版不会自动互相覆盖。要在一台电脑上分别体验两者，请使用不同的系统用户，避免共用后台服务和数据目录。
+v0.2.1 及更早的安装包只能从[本仓库的 Releases](https://github.com/bibibox/calico-releases/releases) 手动下载，`CALICO_VERSION` 不能再指定这些版本。
 
 ## 来源
 
